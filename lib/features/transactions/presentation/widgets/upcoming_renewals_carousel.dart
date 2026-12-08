@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ownwallet/core/constants/app_colors.dart';
+import 'package:ownwallet/core/utils/color_utils.dart';
 import 'package:ownwallet/core/utils/currency_formatter.dart';
 import 'package:ownwallet/core/utils/date_utils.dart';
 import 'package:ownwallet/core/widgets/own_wallet_card.dart';
@@ -117,18 +118,6 @@ class _RenewalCard extends StatelessWidget {
   final SubscriptionModel subscription;
   final VoidCallback onPayNow;
 
-  Color _parseColor(String hex, Color fallback) {
-    final cleaned = hex.replaceFirst('#', '').trim();
-    if (cleaned.length == 6) {
-      final parsed = int.tryParse('FF$cleaned', radix: 16);
-      if (parsed != null) return Color(parsed);
-    } else if (cleaned.length == 8) {
-      final parsed = int.tryParse(cleaned, radix: 16);
-      if (parsed != null) return Color(parsed);
-    }
-    return fallback;
-  }
-
   String _dueLabel(DateTime nextDate) {
     final days = AppDateUtils.daysUntil(nextDate);
     if (days <= 0) return 'Due today';
@@ -139,9 +128,9 @@ class _RenewalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accentColor = _parseColor(
+    final accentColor = ColorUtils.fromHex(
       subscription.colorHex,
-      theme.colorScheme.primary,
+      fallback: theme.colorScheme.primary,
     );
 
     return SizedBox(

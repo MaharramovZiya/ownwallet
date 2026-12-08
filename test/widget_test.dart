@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ownwallet/app.dart';
 import 'package:ownwallet/core/utils/currency_formatter.dart';
 import 'package:ownwallet/core/widgets/own_bottom_nav_bar.dart';
+import 'package:ownwallet/features/subscriptions/presentation/widgets/add_edit_subscription_sheet.dart';
 
 void main() {
   setUpAll(() {
@@ -26,7 +27,8 @@ void main() {
       find.descendant(of: navBar, matching: find.text('Subscriptions')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Monthly Recurring'), findsOneWidget);
+    expect(find.text('Total Monthly Recurring Spend'), findsOneWidget);
+    expect(find.text('Yearly Projection'), findsOneWidget);
 
     await tester.tap(
       find.descendant(of: navBar, matching: find.text('Analytics')),
@@ -105,8 +107,35 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Add Expense'));
     await tester.pumpAndSettle();
 
-    // Verify Settings tab renders cleanly on 320px width.
+    // Verify Subscriptions tab with a template subscription on 320px width.
     final navBar = find.byType(OwnBottomNavBar);
+    await tester.tap(
+      find.descendant(of: navBar, matching: find.text('Subscriptions')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Netflix'));
+    await tester.pumpAndSettle();
+    final submitBtn = find.descendant(
+      of: find.byType(AddEditSubscriptionSheet),
+      matching: find.widgetWithText(FilledButton, 'Add Subscription'),
+    );
+    await tester.ensureVisible(submitBtn);
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Netflix'), findsOneWidget);
+    expect(find.text('\$15.49'), findsWidgets);
+    expect(find.text('\$185.88'), findsOneWidget);
+
+    // Pause subscription via toggle switch.
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('Paused'), findsOneWidget);
+
+    // Verify Settings tab renders cleanly on 320px width.
     await tester.tap(
       find.descendant(of: navBar, matching: find.text('Settings')),
     );

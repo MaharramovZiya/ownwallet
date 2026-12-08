@@ -10,6 +10,7 @@ import 'package:ownwallet/features/analytics/presentation/pages/analytics_page.d
 import 'package:ownwallet/features/settings/presentation/pages/settings_page.dart';
 import 'package:ownwallet/features/subscriptions/logic/subscription_cubit.dart';
 import 'package:ownwallet/features/subscriptions/presentation/pages/subscriptions_page.dart';
+import 'package:ownwallet/features/subscriptions/presentation/widgets/add_edit_subscription_sheet.dart';
 import 'package:ownwallet/features/transactions/logic/finance_cubit.dart';
 import 'package:ownwallet/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:ownwallet/features/transactions/presentation/widgets/add_transaction_sheet.dart';
@@ -97,6 +98,21 @@ class _OwnWalletShellState extends State<_OwnWalletShell> {
     );
   }
 
+  void _openAddSubscriptionSheet(BuildContext context) {
+    final primaryCurrency = context.read<SettingsCubit>().state.primaryCurrency;
+    final subscriptionCubit = context.read<SubscriptionCubit>();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => AddEditSubscriptionSheet(
+        initialCurrency: primaryCurrency,
+        onSubmit: (sub) => subscriptionCubit.addSubscription(sub),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
@@ -149,6 +165,12 @@ class _OwnWalletShellState extends State<_OwnWalletShell> {
           ? FloatingActionButton(
               tooltip: 'Add transaction',
               onPressed: () => _openAddTransactionSheet(context),
+              child: const Icon(Icons.add_rounded, size: 28),
+            )
+          : _selectedIndex == 1
+          ? FloatingActionButton(
+              tooltip: 'Add subscription',
+              onPressed: () => _openAddSubscriptionSheet(context),
               child: const Icon(Icons.add_rounded, size: 28),
             )
           : null,
