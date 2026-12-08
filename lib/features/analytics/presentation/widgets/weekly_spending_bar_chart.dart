@@ -39,114 +39,143 @@ class WeeklySpendingBarChart extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 190,
-            child: BarChart(
-              BarChartData(
-                alignment: BarChartAlignment.spaceAround,
-                maxY: chartMaxY,
-                minY: 0,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: chartMaxY / 4,
-                  getDrawingHorizontalLine: (value) => FlLine(
-                    color: theme.colorScheme.outlineVariant,
-                    strokeWidth: 1,
-                    dashArray: <int>[4, 4],
-                  ),
+          if (maxVal <= 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Center(
+                child: Column(
+                  children: <Widget>[
+                    Icon(
+                      Icons.bar_chart_rounded,
+                      size: 40,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'No weekly expenses yet',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Weekly comparisons will appear as you record expenses.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-                borderData: FlBorderData(show: false),
-                barTouchData: BarTouchData(
-                  enabled: true,
-                  touchTooltipData: BarTouchTooltipData(
-                    tooltipBorderRadius: BorderRadius.circular(10),
-                    getTooltipColor: (_) => theme.colorScheme.inverseSurface,
-                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                      return BarTooltipItem(
-                        CurrencyFormatter.format(
-                          rod.toY,
-                          currencyCode: currencyCode,
-                        ),
-                        theme.textTheme.labelMedium!.copyWith(
-                          color: theme.colorScheme.onInverseSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      );
-                    },
+              ),
+            )
+          else
+            SizedBox(
+              height: 190,
+              child: BarChart(
+                BarChartData(
+                  alignment: BarChartAlignment.spaceAround,
+                  maxY: chartMaxY,
+                  minY: 0,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: chartMaxY / 4,
+                    getDrawingHorizontalLine: (value) => FlLine(
+                      color: theme.colorScheme.outlineVariant,
+                      strokeWidth: 1,
+                      dashArray: <int>[4, 4],
+                    ),
                   ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 48,
-                      interval: chartMaxY / 2,
-                      getTitlesWidget: (value, meta) {
-                        if (value == 0) {
-                          return Text('0', style: theme.textTheme.labelSmall);
-                        }
-                        return Text(
-                          CurrencyFormatter.formatCompact(
-                            value,
+                  borderData: FlBorderData(show: false),
+                  barTouchData: BarTouchData(
+                    enabled: true,
+                    touchTooltipData: BarTouchTooltipData(
+                      tooltipBorderRadius: BorderRadius.circular(10),
+                      getTooltipColor: (_) => theme.colorScheme.inverseSurface,
+                      getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                        return BarTooltipItem(
+                          CurrencyFormatter.format(
+                            rod.toY,
                             currencyCode: currencyCode,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall,
-                        );
-                      },
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 28,
-                      getTitlesWidget: (value, meta) {
-                        final idx = value.toInt();
-                        if (idx < 0 || idx > 3) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            'W${idx + 1}',
-                            style: theme.textTheme.labelMedium,
+                          theme.textTheme.labelMedium!.copyWith(
+                            color: theme.colorScheme.onInverseSurface,
+                            fontWeight: FontWeight.w700,
                           ),
                         );
                       },
                     ),
                   ),
-                ),
-                barGroups: List<BarChartGroupData>.generate(4, (index) {
-                  return BarChartGroupData(
-                    x: index,
-                    barRods: <BarChartRodData>[
-                      BarChartRodData(
-                        toY: safeTotals[index],
-                        width: 24,
-                        color: theme.colorScheme.primary,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(8),
-                        ),
-                        backDrawRodData: BackgroundBarChartRodData(
-                          show: true,
-                          toY: chartMaxY,
-                          color: theme.colorScheme.surfaceContainerHighest,
-                        ),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 48,
+                        interval: chartMaxY / 2,
+                        getTitlesWidget: (value, meta) {
+                          if (value == 0) {
+                            return Text('0', style: theme.textTheme.labelSmall);
+                          }
+                          return Text(
+                            CurrencyFormatter.formatCompact(
+                              value,
+                              currencyCode: currencyCode,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall,
+                          );
+                        },
                       ),
-                    ],
-                  );
-                }),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 28,
+                        getTitlesWidget: (value, meta) {
+                          final idx = value.toInt();
+                          if (idx < 0 || idx > 3) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              'W${idx + 1}',
+                              style: theme.textTheme.labelMedium,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: List<BarChartGroupData>.generate(4, (index) {
+                    return BarChartGroupData(
+                      x: index,
+                      barRods: <BarChartRodData>[
+                        BarChartRodData(
+                          toY: safeTotals[index],
+                          width: 24,
+                          color: theme.colorScheme.primary,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(8),
+                          ),
+                          backDrawRodData: BackgroundBarChartRodData(
+                            show: true,
+                            toY: chartMaxY,
+                            color: theme.colorScheme.surfaceContainerHighest,
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
               ),
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
             ),
-          ),
         ],
       ),
     );
