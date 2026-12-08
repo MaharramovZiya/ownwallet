@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ownwallet/core/constants/app_constants.dart';
-import 'package:ownwallet/core/constants/category_constants.dart';
 import 'package:ownwallet/core/models/finance_enums.dart';
 import 'package:ownwallet/core/theme/app_theme_extension.dart';
 import 'package:ownwallet/core/utils/date_utils.dart';
+import 'package:ownwallet/core/widgets/category_chip_selector.dart';
+import 'package:ownwallet/core/widgets/currency_dropdown.dart';
 import 'package:ownwallet/features/transactions/data/models/transaction_model.dart';
 
 /// Smooth modal bottom sheet for quickly adding an expense or income.
@@ -92,7 +93,6 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ownTheme = context.ownTheme;
-    final brightness = theme.brightness;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -166,36 +166,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  DropdownButtonHideUnderline(
-                    child: Container(
-                      height: 58,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(
-                          AppConstants.inputRadius,
-                        ),
-                        border: Border.all(color: ownTheme.surfaceBorderColor),
-                      ),
-                      child: DropdownButton<AppCurrency>(
-                        value: _currency,
-                        borderRadius: BorderRadius.circular(16),
-                        items: AppCurrency.values
-                            .map(
-                              (c) => DropdownMenuItem<AppCurrency>(
-                                value: c,
-                                child: Text(
-                                  c.code,
-                                  style: theme.textTheme.titleMedium,
-                                ),
-                              ),
-                            )
-                            .toList(growable: false),
-                        onChanged: (value) {
-                          if (value != null) setState(() => _currency = value);
-                        },
-                      ),
-                    ),
+                  CurrencyDropdown(
+                    value: _currency,
+                    onChanged: (value) => setState(() => _currency = value),
                   ),
                 ],
               ),
@@ -217,53 +190,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
               const SizedBox(height: 16),
               Text('Category', style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: AppCategories.all
-                    .map((meta) {
-                      final isSelected = _category == meta.category;
-                      return GestureDetector(
-                        onTap: () => setState(() => _category = meta.category),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? meta.accent.foreground(brightness)
-                                : meta.accent.background(brightness),
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.chipRadius,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Icon(
-                                meta.icon,
-                                size: 15,
-                                color: isSelected
-                                    ? Colors.white
-                                    : meta.accent.foreground(brightness),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                meta.label,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: isSelected
-                                      ? Colors.white
-                                      : meta.accent.foreground(brightness),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    })
-                    .toList(growable: false),
+              CategoryChipSelector(
+                selectedCategory: _category,
+                onSelected: (cat) => setState(() => _category = cat),
               ),
               const SizedBox(height: 14),
               Row(

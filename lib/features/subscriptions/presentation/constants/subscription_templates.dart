@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ownwallet/core/models/finance_enums.dart';
 
-/// Preset template for 1-tap subscription entry.
+/// Visual preset template for 1-tap subscription entry in the presentation layer.
 @immutable
 class SubscriptionTemplate {
   const SubscriptionTemplate({

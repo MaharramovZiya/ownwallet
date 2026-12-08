@@ -27,7 +27,9 @@ class SubscriptionsPage extends StatelessWidget {
       builder: (_) => AddEditSubscriptionSheet(
         initialCurrency: primaryCurrency,
         existingSubscription: existing,
-        onSubmit: (model) => cubit.addSubscription(model),
+        onSubmit: (model) => existing != null
+            ? cubit.updateSubscription(model)
+            : cubit.addSubscription(model),
       ),
     );
   }
