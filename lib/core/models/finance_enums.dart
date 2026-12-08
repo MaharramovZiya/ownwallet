@@ -47,6 +47,16 @@ class AppCurrencyAdapter extends TypeAdapter<AppCurrency> {
   void write(BinaryWriter writer, AppCurrency obj) {
     writer.writeByte(obj.index);
   }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppCurrencyAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }
 
 /// Categories shared across transactions, subscriptions, and analytics.
@@ -90,6 +100,16 @@ class TransactionCategoryAdapter extends TypeAdapter<TransactionCategory> {
   void write(BinaryWriter writer, TransactionCategory obj) {
     writer.writeByte(obj.index);
   }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TransactionCategoryAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }
 
 /// Recurring billing intervals for subscriptions.
@@ -119,4 +139,14 @@ class BillingCycleAdapter extends TypeAdapter<BillingCycle> {
   void write(BinaryWriter writer, BillingCycle obj) {
     writer.writeByte(obj.index);
   }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BillingCycleAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }

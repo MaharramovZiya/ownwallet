@@ -22,6 +22,11 @@ class LocalStorageService {
 
   Box<dynamic> get settingsBox => _settingsBox;
 
+  bool get isOpen =>
+      _transactionsBox.isOpen &&
+      _subscriptionsBox.isOpen &&
+      _settingsBox.isOpen;
+
   /// Registers all Hive adapters idempotently.
   static void registerAdapters() {
     if (!Hive.isAdapterRegistered(HiveTypeIds.appCurrency)) {
@@ -110,9 +115,7 @@ class LocalStorageService {
 
   /// Returns only active subscriptions sorted by [nextBillingDate].
   List<SubscriptionModel> getActiveSubscriptions() {
-    return getSubscriptions()
-        .where((s) => s.isActive)
-        .toList(growable: false);
+    return getSubscriptions().where((s) => s.isActive).toList(growable: false);
   }
 
   SubscriptionModel? getSubscriptionById(String id) =>
@@ -149,11 +152,11 @@ class LocalStorageService {
   }
 
   Future<void> saveBudgetSettings(BudgetSettings settings) async {
+    final sanitizedLimit = settings.monthlyBudgetLimit < 0
+        ? 0.0
+        : settings.monthlyBudgetLimit;
     await Future.wait(<Future<void>>[
-      _settingsBox.put(
-        AppConstants.monthlyBudgetLimitKey,
-        settings.monthlyBudgetLimit,
-      ),
+      _settingsBox.put(AppConstants.monthlyBudgetLimitKey, sanitizedLimit),
       _settingsBox.put(
         AppConstants.currencyCodeKey,
         settings.primaryCurrency.code,

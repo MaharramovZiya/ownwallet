@@ -33,7 +33,7 @@ void main() {
         amount: 6.50,
         currency: AppCurrency.azn,
         category: TransactionCategory.food,
-        date: DateTime(2026, 5, 10, 9, 30),
+        date: DateTime(2026, 5, 10, 9, 30, 15, 123, 456),
         isExpense: true,
         notes: 'Morning espresso',
       );
@@ -113,29 +113,40 @@ void main() {
   });
 
   group('LocalStorageService — Budget Settings', () {
-    test('returns defaults and persists monthly budget limit & primary currency', () async {
-      expect(storage.getBudgetSettings(), const BudgetSettings());
+    test(
+      'returns defaults and persists monthly budget limit & primary currency',
+      () async {
+        expect(storage.getBudgetSettings(), const BudgetSettings());
 
-      await storage.saveBudgetSettings(
-        const BudgetSettings(
-          monthlyBudgetLimit: 2500.0,
-          primaryCurrency: AppCurrency.azn,
-        ),
-      );
-      expect(
-        storage.getBudgetSettings(),
-        const BudgetSettings(
-          monthlyBudgetLimit: 2500.0,
-          primaryCurrency: AppCurrency.azn,
-        ),
-      );
+        await storage.saveBudgetSettings(
+          const BudgetSettings(
+            monthlyBudgetLimit: 2500.0,
+            primaryCurrency: AppCurrency.azn,
+          ),
+        );
+        expect(
+          storage.getBudgetSettings(),
+          const BudgetSettings(
+            monthlyBudgetLimit: 2500.0,
+            primaryCurrency: AppCurrency.azn,
+          ),
+        );
 
-      await storage.updateMonthlyBudgetLimit(-50);
-      await storage.updatePrimaryCurrency(AppCurrency.eur);
+        await storage.saveBudgetSettings(
+          const BudgetSettings(
+            monthlyBudgetLimit: -250.0,
+            primaryCurrency: AppCurrency.usd,
+          ),
+        );
+        expect(storage.getBudgetSettings().monthlyBudgetLimit, 0.0);
 
-      final updated = storage.getBudgetSettings();
-      expect(updated.monthlyBudgetLimit, 0.0);
-      expect(updated.primaryCurrency, AppCurrency.eur);
-    });
+        await storage.updateMonthlyBudgetLimit(-50);
+        await storage.updatePrimaryCurrency(AppCurrency.eur);
+
+        final updated = storage.getBudgetSettings();
+        expect(updated.monthlyBudgetLimit, 0.0);
+        expect(updated.primaryCurrency, AppCurrency.eur);
+      },
+    );
   });
 }

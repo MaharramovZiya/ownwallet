@@ -6,8 +6,8 @@ import 'package:ownwallet/core/constants/app_constants.dart';
 /// Manages the application's [ThemeMode] and persists preference in Hive.
 class ThemeCubit extends Cubit<ThemeMode> {
   ThemeCubit({Box<dynamic>? settingsBox})
-      : _settingsBox = settingsBox,
-        super(_readSavedThemeMode(settingsBox));
+    : _settingsBox = settingsBox,
+      super(_readSavedThemeMode(settingsBox));
 
   final Box<dynamic>? _settingsBox;
 

@@ -47,11 +47,7 @@ abstract final class CurrencyFormatter {
     int decimalDigits = 2,
   }) {
     final prefix = isIncome ? '+' : '-';
-    return '$prefix${format(
-      amount.abs(),
-      currencyCode: currencyCode,
-      decimalDigits: decimalDigits,
-    )}';
+    return '$prefix${format(amount.abs(), currencyCode: currencyCode, decimalDigits: decimalDigits)}';
   }
 
   /// Formats large values compactly for charts and summary pills.

@@ -73,13 +73,17 @@ class TransactionModelAdapter extends TypeAdapter<TransactionModel> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
+    final rawDate = fields[5];
+    final date = rawDate is int
+        ? DateTime.fromMicrosecondsSinceEpoch(rawDate)
+        : rawDate as DateTime;
     return TransactionModel(
       id: fields[0] as String,
       title: fields[1] as String,
       amount: (fields[2] as num).toDouble(),
       currency: fields[3] as AppCurrency,
       category: fields[4] as TransactionCategory,
-      date: fields[5] as DateTime,
+      date: date,
       isExpense: fields[6] as bool,
       notes: fields[7] as String?,
     );
@@ -100,10 +104,20 @@ class TransactionModelAdapter extends TypeAdapter<TransactionModel> {
       ..writeByte(4)
       ..write(obj.category)
       ..writeByte(5)
-      ..write(obj.date)
+      ..write(obj.date.microsecondsSinceEpoch)
       ..writeByte(6)
       ..write(obj.isExpense)
       ..writeByte(7)
       ..write(obj.notes);
   }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TransactionModelAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }

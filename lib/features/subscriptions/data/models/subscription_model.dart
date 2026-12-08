@@ -88,13 +88,17 @@ class SubscriptionModelAdapter extends TypeAdapter<SubscriptionModel> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
+    final rawNextBillingDate = fields[5];
+    final nextBillingDate = rawNextBillingDate is int
+        ? DateTime.fromMicrosecondsSinceEpoch(rawNextBillingDate)
+        : rawNextBillingDate as DateTime;
     return SubscriptionModel(
       id: fields[0] as String,
       serviceName: fields[1] as String,
       amount: (fields[2] as num).toDouble(),
       currency: fields[3] as AppCurrency,
       billingCycle: fields[4] as BillingCycle,
-      nextBillingDate: fields[5] as DateTime,
+      nextBillingDate: nextBillingDate,
       category: fields[6] as TransactionCategory,
       colorHex: fields[7] as String,
       isActive: fields[8] as bool,
@@ -117,7 +121,7 @@ class SubscriptionModelAdapter extends TypeAdapter<SubscriptionModel> {
       ..writeByte(4)
       ..write(obj.billingCycle)
       ..writeByte(5)
-      ..write(obj.nextBillingDate)
+      ..write(obj.nextBillingDate.microsecondsSinceEpoch)
       ..writeByte(6)
       ..write(obj.category)
       ..writeByte(7)
@@ -127,4 +131,14 @@ class SubscriptionModelAdapter extends TypeAdapter<SubscriptionModel> {
       ..writeByte(9)
       ..write(obj.reminderDaysBefore);
   }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubscriptionModelAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }

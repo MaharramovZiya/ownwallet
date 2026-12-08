@@ -23,10 +23,7 @@ class TransactionsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                'Total Balance',
-                style: theme.textTheme.titleSmall,
-              ),
+              Text('Total Balance', style: theme.textTheme.titleSmall),
               const SizedBox(height: AppConstants.spacingSm),
               Text(
                 CurrencyFormatter.format(0),
@@ -63,40 +60,44 @@ class TransactionsPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppConstants.spacingLg),
-        Text(
-          'Categories',
-          style: theme.textTheme.titleLarge,
-        ),
+        Text('Categories', style: theme.textTheme.titleLarge),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: AppCategories.all.map((category) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: category.accent.background(brightness),
-                borderRadius: BorderRadius.circular(AppConstants.chipRadius),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    category.icon,
-                    size: 16,
-                    color: category.accent.foreground(brightness),
+          children: AppCategories.all
+              .map((category) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    category.label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: category.accent.foreground(brightness),
+                  decoration: BoxDecoration(
+                    color: category.accent.background(brightness),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.chipRadius,
                     ),
                   ),
-                ],
-              ),
-            );
-          }).toList(growable: false),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        category.icon,
+                        size: 16,
+                        color: category.accent.foreground(brightness),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        category.label,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: category.accent.foreground(brightness),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              })
+              .toList(growable: false),
         ),
         const SizedBox(height: AppConstants.spacingLg),
         OwnWalletCard(
@@ -108,10 +109,7 @@ class TransactionsPage extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
               const SizedBox(height: 12),
-              Text(
-                'No transactions yet',
-                style: theme.textTheme.titleLarge,
-              ),
+              Text('No transactions yet', style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(
                 'Your income and expenses will appear here once added.',

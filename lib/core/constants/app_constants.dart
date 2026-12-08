@@ -31,9 +31,5 @@ abstract final class AppConstants {
   static const String defaultCurrencyCode = 'USD';
 
   // Supported Currencies
-  static const List<String> supportedCurrencies = <String>[
-    'AZN',
-    'USD',
-    'EUR',
-  ];
+  static const List<String> supportedCurrencies = <String>['AZN', 'USD', 'EUR'];
 }

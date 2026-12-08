@@ -25,9 +25,7 @@ abstract final class AppDateUtils {
     if (diffDays == 0) return 'Today';
     if (diffDays == 1) return 'Yesterday';
     if (diffDays == -1) return 'Tomorrow';
-    return date.year == now.year
-        ? formatDayMonth(date)
-        : formatShortDate(date);
+    return date.year == now.year ? formatDayMonth(date) : formatShortDate(date);
   }
 
   /// Number of calendar days until [nextRenewalDate] from today.
