@@ -229,8 +229,11 @@ class _AddEditSubscriptionSheetState extends State<AddEditSubscriptionSheet> {
                         final parsed = double.tryParse(
                           (value ?? '').replaceAll(',', '.'),
                         );
-                        if (parsed == null || parsed <= 0) {
+                        if (parsed == null || !parsed.isFinite || parsed <= 0) {
                           return 'Enter a valid price';
+                        }
+                        if (parsed > 999999999) {
+                          return 'Price is too large';
                         }
                         return null;
                       },
