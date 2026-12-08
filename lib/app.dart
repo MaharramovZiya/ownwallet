@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:ownwallet/core/constants/app_constants.dart';
+import 'package:ownwallet/core/storage/local_storage_service.dart';
 import 'package:ownwallet/core/theme/app_theme.dart';
 import 'package:ownwallet/core/theme/theme_cubit.dart';
 import 'package:ownwallet/features/analytics/presentation/pages/analytics_page.dart';
@@ -10,14 +10,14 @@ import 'package:ownwallet/features/transactions/presentation/pages/transactions_
 
 /// Root widget of the OwnWallet application.
 class OwnWalletApp extends StatelessWidget {
-  const OwnWalletApp({super.key, this.settingsBox});
+  const OwnWalletApp({super.key, this.storageService});
 
-  final Box<dynamic>? settingsBox;
+  final LocalStorageService? storageService;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<ThemeCubit>(
-      create: (_) => ThemeCubit(settingsBox: settingsBox),
+      create: (_) => ThemeCubit(settingsBox: storageService?.settingsBox),
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
           return MaterialApp(

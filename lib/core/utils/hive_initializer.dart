@@ -1,20 +1,22 @@
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:ownwallet/core/constants/app_constants.dart';
+import 'package:ownwallet/core/storage/local_storage_service.dart';
 
-/// Initializes Hive local storage and opens the application boxes.
+/// Initializes Hive local storage and exposes the shared [LocalStorageService].
 abstract final class HiveInitializer {
-  static bool _initialized = false;
+  static LocalStorageService? _instance;
 
-  static Future<void> init() async {
-    if (_initialized) return;
-    await Hive.initFlutter();
+  static LocalStorageService get storage {
+    final service = _instance;
+    if (service == null) {
+      throw StateError(
+        'HiveInitializer.init() must be called before accessing storage.',
+      );
+    }
+    return service;
+  }
 
-    await Future.wait(<Future<Box<dynamic>>>[
-      Hive.openBox<dynamic>(AppConstants.settingsBox),
-      Hive.openBox<dynamic>(AppConstants.transactionsBox),
-      Hive.openBox<dynamic>(AppConstants.subscriptionsBox),
-    ]);
-
-    _initialized = true;
+  static Future<LocalStorageService> init({String? storagePath}) async {
+    if (_instance != null) return _instance!;
+    _instance = await LocalStorageService.init(storagePath: storagePath);
+    return _instance!;
   }
 }

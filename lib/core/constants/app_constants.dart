@@ -24,17 +24,16 @@ abstract final class AppConstants {
 
   // Hive Settings Keys
   static const String themeModeKey = 'theme_mode';
-  static const String currencyCodeKey = 'currency_code';
+  static const String currencyCodeKey = 'primary_currency';
+  static const String monthlyBudgetLimitKey = 'monthly_budget_limit';
 
   // Default Currency
   static const String defaultCurrencyCode = 'USD';
 
   // Supported Currencies
   static const List<String> supportedCurrencies = <String>[
+    'AZN',
     'USD',
     'EUR',
-    'GBP',
-    'AZN',
-    'TRY',
   ];
 }

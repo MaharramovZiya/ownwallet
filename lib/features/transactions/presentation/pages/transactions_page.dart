@@ -71,7 +71,7 @@ class TransactionsPage extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: AppCategories.expenseCategories.map((category) {
+          children: AppCategories.all.map((category) {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
