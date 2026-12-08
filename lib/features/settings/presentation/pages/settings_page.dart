@@ -5,9 +5,12 @@ import 'package:ownwallet/core/constants/app_constants.dart';
 import 'package:ownwallet/core/models/finance_enums.dart';
 import 'package:ownwallet/core/settings/settings_cubit.dart';
 import 'package:ownwallet/core/settings/settings_state.dart';
+import 'package:ownwallet/core/storage/sample_data_service.dart';
 import 'package:ownwallet/core/utils/currency_formatter.dart';
 import 'package:ownwallet/core/widgets/budget_limit_dialog.dart';
 import 'package:ownwallet/core/widgets/own_wallet_card.dart';
+import 'package:ownwallet/features/subscriptions/logic/subscription_cubit.dart';
+import 'package:ownwallet/features/transactions/logic/finance_cubit.dart';
 
 /// Settings screen for primary currency, monthly budget limit, theme mode,
 /// and exchange rate management.
@@ -79,6 +82,22 @@ class SettingsPage extends StatelessWidget {
     if (result != null && context.mounted) {
       await context.read<SettingsCubit>().updateExchangeRate(currency, result);
     }
+  }
+
+  Future<void> _handleLoadSampleData(BuildContext context) async {
+    await SampleDataService.loadSampleData(
+      financeCubit: context.read<FinanceCubit>(),
+      subscriptionCubit: context.read<SubscriptionCubit>(),
+      settingsCubit: context.read<SettingsCubit>(),
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Loaded demo transactions & subscriptions'),
+        ),
+      );
   }
 
   @override
@@ -305,6 +324,40 @@ class SettingsPage extends StatelessWidget {
                     ),
                     if (currency != AppCurrency.eur) const Divider(),
                   ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppConstants.spacingLg),
+            Text('Demo & Testing', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 12),
+            OwnWalletCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Populate Realistic Sample Data',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Adds demo income, expenses across categories, and active subscriptions so you can explore charts and renewals right away.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.tonal(
+                    onPressed: () => _handleLoadSampleData(context),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(Icons.auto_awesome_rounded, size: 18),
+                          SizedBox(width: 8),
+                          Text('Load Sample Data', maxLines: 1),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

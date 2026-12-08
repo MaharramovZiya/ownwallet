@@ -34,7 +34,10 @@ void main() {
       find.descendant(of: navBar, matching: find.text('Analytics')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Spending Insights & Reports'), findsOneWidget);
+    expect(find.text('Spending by Category'), findsOneWidget);
+    expect(find.text('Weekly Spending'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Export Report'), 200);
+    expect(find.text('Export Report'), findsOneWidget);
 
     await tester.tap(
       find.descendant(of: navBar, matching: find.text('Settings')),
@@ -135,12 +138,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Paused'), findsOneWidget);
 
-    // Verify Settings tab renders cleanly on 320px width.
+    // Verify Settings tab renders cleanly on 320px width and loads sample data.
     await tester.tap(
       find.descendant(of: navBar, matching: find.text('Settings')),
     );
     await tester.pumpAndSettle();
     expect(find.text('Exchange Rates (1 USD)'), findsOneWidget);
+
+    final loadDemoBtn = find.text('Load Sample Data');
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.tap(loadDemoBtn);
+    await tester.pumpAndSettle();
+
+    // Verify Analytics tab renders Donut & Bar charts cleanly on 320px width.
+    await tester.tap(
+      find.descendant(of: navBar, matching: find.text('Analytics')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Spending by Category'), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });
