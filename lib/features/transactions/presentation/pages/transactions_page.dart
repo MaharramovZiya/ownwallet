@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ownwallet/core/constants/app_constants.dart';
 import 'package:ownwallet/core/models/finance_enums.dart';
 import 'package:ownwallet/core/settings/settings_cubit.dart';
 import 'package:ownwallet/core/settings/settings_state.dart';
 import 'package:ownwallet/core/utils/date_utils.dart';
+import 'package:ownwallet/core/widgets/budget_limit_dialog.dart';
 import 'package:ownwallet/features/subscriptions/data/models/subscription_model.dart';
 import 'package:ownwallet/features/subscriptions/logic/subscription_cubit.dart';
 import 'package:ownwallet/features/subscriptions/logic/subscription_state.dart';
@@ -25,48 +25,11 @@ class TransactionsPage extends StatelessWidget {
     BuildContext context,
     FinanceState state,
   ) async {
-    final controller = TextEditingController(
-      text: state.monthlyBudgetLimit > 0
-          ? state.monthlyBudgetLimit.toStringAsFixed(0)
-          : '',
+    final result = await BudgetLimitDialog.show(
+      context,
+      currentLimit: state.monthlyBudgetLimit,
+      currency: state.primaryCurrency,
     );
-    final result = await showDialog<double>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Monthly Budget Limit'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-            ],
-            decoration: InputDecoration(
-              prefixText: '${state.primaryCurrency.symbol} ',
-              hintText: 'e.g. 1500',
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final parsed =
-                    double.tryParse(controller.text.replaceAll(',', '.')) ??
-                    0.0;
-                Navigator.of(dialogContext).pop(parsed);
-              },
-              style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
-    );
-    controller.dispose();
 
     if (result != null && context.mounted) {
       await context.read<SettingsCubit>().setMonthlyBudgetLimit(result);
@@ -177,14 +140,25 @@ class _DashboardHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(AppConstants.appName, style: theme.textTheme.headlineMedium),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  AppConstants.appName,
+                  maxLines: 1,
+                  style: theme.textTheme.headlineMedium,
+                ),
+              ),
               Text(
                 AppDateUtils.formatMonthYear(selectedMonth),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall,
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         const _CurrencySwitcherPill(),
       ],
     );

@@ -35,8 +35,16 @@ class GroupedTransactionsList extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text('Recent Transactions', style: theme.textTheme.titleLarge),
-            if (selectedCategory != null)
+            Expanded(
+              child: Text(
+                'Recent Transactions',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            if (selectedCategory != null) ...<Widget>[
+              const SizedBox(width: 8),
               TextButton(
                 onPressed: () => onCategorySelected(null),
                 style: TextButton.styleFrom(
@@ -46,6 +54,7 @@ class GroupedTransactionsList extends StatelessWidget {
                 ),
                 child: const Text('Clear'),
               ),
+            ],
           ],
         ),
         const SizedBox(height: 10),

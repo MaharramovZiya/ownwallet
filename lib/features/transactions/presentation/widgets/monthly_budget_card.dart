@@ -39,10 +39,15 @@ class MonthlyBudgetCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                hasLimit ? 'Remaining Budget' : 'Net Balance',
-                style: theme.textTheme.titleSmall,
+              Expanded(
+                child: Text(
+                  hasLimit ? 'Remaining Budget' : 'Net Balance',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: onSetBudgetTap,
                 borderRadius: BorderRadius.circular(10),
@@ -80,16 +85,21 @@ class MonthlyBudgetCard extends StatelessWidget {
           const SizedBox(height: 6),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
-            child: Text(
-              CurrencyFormatter.format(
-                hasLimit ? state.remainingMonthlyBudget : state.netBalance,
-                currencyCode: currencyCode,
-              ),
+            child: FittedBox(
               key: ValueKey<String>(
                 '${currencyCode}_${hasLimit ? state.remainingMonthlyBudget : state.netBalance}',
               ),
-              style: theme.textTheme.displayMedium?.copyWith(
-                color: isOverBudget ? ownTheme.expenseColor : null,
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                CurrencyFormatter.format(
+                  hasLimit ? state.remainingMonthlyBudget : state.netBalance,
+                  currencyCode: currencyCode,
+                ),
+                maxLines: 1,
+                style: theme.textTheme.displayMedium?.copyWith(
+                  color: isOverBudget ? ownTheme.expenseColor : null,
+                ),
               ),
             ),
           ),
@@ -97,22 +107,32 @@ class MonthlyBudgetCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                'Spent ${CurrencyFormatter.format(state.totalExpenses, currencyCode: currencyCode)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  'Spent ${CurrencyFormatter.format(state.totalExpenses, currencyCode: currencyCode)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              Text(
-                hasLimit
-                    ? 'Limit ${CurrencyFormatter.format(state.monthlyBudgetLimit, currencyCode: currencyCode)}'
-                    : 'No monthly limit',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isOverBudget
-                      ? ownTheme.expenseColor
-                      : theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  hasLimit
+                      ? 'Limit ${CurrencyFormatter.format(state.monthlyBudgetLimit, currencyCode: currencyCode)}'
+                      : 'No monthly limit',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: isOverBudget
+                        ? ownTheme.expenseColor
+                        : theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -147,11 +167,15 @@ class MonthlyBudgetCard extends StatelessWidget {
                   color: ownTheme.expenseColor,
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  'Exceeded monthly budget by ${CurrencyFormatter.format(state.totalExpenses - state.monthlyBudgetLimit, currencyCode: currencyCode)}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: ownTheme.expenseColor,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    'Exceeded monthly budget by ${CurrencyFormatter.format(state.totalExpenses - state.monthlyBudgetLimit, currencyCode: currencyCode)}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: ownTheme.expenseColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -226,9 +250,15 @@ class _FlowPill extends StatelessWidget {
             children: <Widget>[
               Icon(icon, size: 14, color: foreground),
               const SizedBox(width: 4),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(color: foreground),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: foreground,
+                  ),
+                ),
               ),
             ],
           ),

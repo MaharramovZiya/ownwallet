@@ -28,7 +28,15 @@ class UpcomingRenewalsCarousel extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text('Upcoming Renewals', style: theme.textTheme.titleLarge),
+            Expanded(
+              child: Text(
+                'Upcoming Renewals',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -83,7 +91,7 @@ class UpcomingRenewalsCarousel extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 166,
+            height: 176,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -177,6 +185,8 @@ class _RenewalCard extends StatelessWidget {
                       ),
                       Text(
                         _dueLabel(subscription.nextBillingDate),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: accentColor,
                           fontWeight: FontWeight.w600,
@@ -188,13 +198,18 @@ class _RenewalCard extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            Text(
-              CurrencyFormatter.format(
-                subscription.amount,
-                currencyCode: subscription.currency.code,
-              ),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                CurrencyFormatter.format(
+                  subscription.amount,
+                  currencyCode: subscription.currency.code,
+                ),
+                maxLines: 1,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(height: 10),

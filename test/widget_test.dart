@@ -74,6 +74,48 @@ void main() {
     expect(find.text('-₼12.50'), findsWidgets);
   });
 
+  testWidgets('No RenderFlex overflow on narrow 320px screen across all tabs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(const OwnWalletApp());
+    await tester.pumpAndSettle();
+
+    // Open Add Transaction sheet on 320px screen and add a large expense.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Amount'),
+      '12450.99',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title'),
+      'Very Long Transaction Description For Overflow Verification',
+    );
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Add Expense'),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Expense'));
+    await tester.pumpAndSettle();
+
+    // Verify Settings tab renders cleanly on 320px width.
+    final navBar = find.byType(OwnBottomNavBar);
+    await tester.tap(
+      find.descendant(of: navBar, matching: find.text('Settings')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Exchange Rates (1 USD)'), findsOneWidget);
+
+    expect(tester.takeException(), isNull);
+  });
+
   test('CurrencyFormatter formats standard, signed, and compact values', () {
     expect(CurrencyFormatter.format(1250.5), '\$1,250.50');
     expect(

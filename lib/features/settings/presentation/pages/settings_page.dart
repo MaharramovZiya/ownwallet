@@ -6,6 +6,7 @@ import 'package:ownwallet/core/models/finance_enums.dart';
 import 'package:ownwallet/core/settings/settings_cubit.dart';
 import 'package:ownwallet/core/settings/settings_state.dart';
 import 'package:ownwallet/core/utils/currency_formatter.dart';
+import 'package:ownwallet/core/widgets/budget_limit_dialog.dart';
 import 'package:ownwallet/core/widgets/own_wallet_card.dart';
 
 /// Settings screen for primary currency, monthly budget limit, theme mode,
@@ -17,48 +18,11 @@ class SettingsPage extends StatelessWidget {
     BuildContext context,
     SettingsState state,
   ) async {
-    final controller = TextEditingController(
-      text: state.monthlyBudgetLimit > 0
-          ? state.monthlyBudgetLimit.toStringAsFixed(0)
-          : '',
+    final result = await BudgetLimitDialog.show(
+      context,
+      currentLimit: state.monthlyBudgetLimit,
+      currency: state.primaryCurrency,
     );
-    final result = await showDialog<double>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Monthly Budget Limit'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-            ],
-            decoration: InputDecoration(
-              prefixText: '${state.primaryCurrency.symbol} ',
-              hintText: 'e.g. 1500',
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final parsed =
-                    double.tryParse(controller.text.replaceAll(',', '.')) ??
-                    0.0;
-                Navigator.of(dialogContext).pop(parsed);
-              },
-              style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
-    );
-    controller.dispose();
 
     if (result != null && context.mounted) {
       await context.read<SettingsCubit>().setMonthlyBudgetLimit(result);
@@ -187,26 +151,33 @@ class SettingsPage extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                'Monthly Budget Limit',
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                state.hasBudgetLimit
-                                    ? CurrencyFormatter.format(
-                                        state.monthlyBudgetLimit,
-                                        currencyCode:
-                                            state.primaryCurrency.code,
-                                      )
-                                    : 'Not set',
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Monthly Budget Limit',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  state.hasBudgetLimit
+                                      ? CurrencyFormatter.format(
+                                          state.monthlyBudgetLimit,
+                                          currencyCode:
+                                              state.primaryCurrency.code,
+                                        )
+                                      : 'Not set',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           Icon(
                             Icons.chevron_right_rounded,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -266,10 +237,15 @@ class SettingsPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(
-                  'Exchange Rates (1 USD)',
-                  style: theme.textTheme.titleLarge,
+                Expanded(
+                  child: Text(
+                    'Exchange Rates (1 USD)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge,
+                  ),
                 ),
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: cubit.resetExchangeRates,
                   child: const Text('Reset'),
@@ -296,11 +272,17 @@ class SettingsPage extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
-                            Text(
-                              '${currency.code} (${currency.displayName})',
-                              style: theme.textTheme.titleMedium,
+                            Expanded(
+                              child: Text(
+                                '${currency.code} (${currency.displayName})',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium,
+                              ),
                             ),
+                            const SizedBox(width: 12),
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Text(
                                   (state.exchangeRates[currency] ?? 1.0)
