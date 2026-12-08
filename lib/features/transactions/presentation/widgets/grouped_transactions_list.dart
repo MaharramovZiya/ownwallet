@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ownwallet/core/constants/app_constants.dart';
 import 'package:ownwallet/core/constants/category_constants.dart';
 import 'package:ownwallet/core/models/finance_enums.dart';
 import 'package:ownwallet/core/theme/app_theme_extension.dart';
@@ -190,7 +189,7 @@ class _SwipeableTransactionTile extends StatelessWidget {
               height: 42,
               decoration: BoxDecoration(
                 color: meta.accent.background(brightness),
-                borderRadius: BorderRadius.circular(13),
+                shape: BoxShape.circle,
               ),
               child: Icon(
                 meta.icon,
@@ -222,18 +221,34 @@ class _SwipeableTransactionTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text(
-              CurrencyFormatter.formatSigned(
-                transaction.amount,
-                isIncome: transaction.isIncome,
-                currencyCode: transaction.currency.code,
-              ),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: transaction.isIncome
-                    ? ownTheme.incomeColor
-                    : theme.colorScheme.onSurface,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Text(
+                  CurrencyFormatter.formatSigned(
+                    transaction.amount,
+                    isIncome: transaction.isIncome,
+                    currencyCode: transaction.currency.code,
+                  ),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: transaction.isIncome
+                        ? ownTheme.incomeColor
+                        : theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  transaction.isIncome ? 'Received' : 'Paid',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: transaction.isIncome
+                        ? ownTheme.incomeColor
+                        : theme.colorScheme.primary,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -258,17 +273,24 @@ class _CategoryFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ownTheme = context.ownTheme;
+    final selectedFg = theme.colorScheme.onPrimary;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
         decoration: BoxDecoration(
           color: selected
               ? theme.colorScheme.primary
-              : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppConstants.chipRadius),
+              : theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected
+                ? theme.colorScheme.primary
+                : ownTheme.surfaceBorderColor,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -278,7 +300,7 @@ class _CategoryFilterChip extends StatelessWidget {
                 icon,
                 size: 14,
                 color: selected
-                    ? Colors.white
+                    ? selectedFg
                     : theme.colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
@@ -287,7 +309,7 @@ class _CategoryFilterChip extends StatelessWidget {
               label,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: selected
-                    ? Colors.white
+                    ? selectedFg
                     : theme.colorScheme.onSurfaceVariant,
               ),
             ),

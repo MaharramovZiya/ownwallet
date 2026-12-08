@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ownwallet/core/constants/app_colors.dart';
 import 'package:ownwallet/core/constants/app_constants.dart';
 import 'package:ownwallet/core/models/finance_enums.dart';
 import 'package:ownwallet/core/settings/settings_cubit.dart';
 import 'package:ownwallet/core/settings/settings_state.dart';
+import 'package:ownwallet/core/theme/app_theme_extension.dart';
 import 'package:ownwallet/core/utils/date_utils.dart';
 import 'package:ownwallet/core/widgets/budget_limit_dialog.dart';
 import 'package:ownwallet/features/subscriptions/data/models/subscription_model.dart';
@@ -16,10 +18,19 @@ import 'package:ownwallet/features/transactions/presentation/widgets/grouped_tra
 import 'package:ownwallet/features/transactions/presentation/widgets/monthly_budget_card.dart';
 import 'package:ownwallet/features/transactions/presentation/widgets/upcoming_renewals_carousel.dart';
 
-/// Main Home Dashboard displaying branding + currency pill, monthly budget
-/// progress, 7-day upcoming renewals carousel, and grouped transactions.
+/// Main Home Dashboard displaying greeting header + currency pill, emerald hero
+/// balance card, quick action shortcuts, 7-day renewals, and grouped transactions.
 class TransactionsPage extends StatelessWidget {
-  const TransactionsPage({super.key});
+  const TransactionsPage({
+    this.onQuickAddExpense,
+    this.onQuickAddIncome,
+    this.onOpenSubscriptions,
+    super.key,
+  });
+
+  final VoidCallback? onQuickAddExpense;
+  final VoidCallback? onQuickAddIncome;
+  final VoidCallback? onOpenSubscriptions;
 
   Future<void> _showQuickBudgetDialog(
     BuildContext context,
@@ -76,7 +87,7 @@ class TransactionsPage extends StatelessWidget {
     return BlocBuilder<FinanceCubit, FinanceState>(
       builder: (context, financeState) {
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 112),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 114),
           children: <Widget>[
             _DashboardHeader(selectedMonth: financeState.selectedMonth),
             const SizedBox(height: AppConstants.spacingMd),
@@ -85,7 +96,14 @@ class TransactionsPage extends StatelessWidget {
               onSetBudgetTap: () =>
                   _showQuickBudgetDialog(context, financeState),
             ),
-            const SizedBox(height: AppConstants.spacingLg),
+            const SizedBox(height: 12),
+            _QuickActionsRow(
+              onExpenseTap: onQuickAddExpense,
+              onIncomeTap: onQuickAddIncome,
+              onBudgetTap: () => _showQuickBudgetDialog(context, financeState),
+              onRenewalsTap: onOpenSubscriptions,
+            ),
+            const SizedBox(height: 18),
             BlocBuilder<SubscriptionCubit, SubscriptionState>(
               builder: (context, subState) {
                 return UpcomingRenewalsCarousel(
@@ -115,6 +133,13 @@ class _DashboardHeader extends StatelessWidget {
 
   final DateTime selectedMonth;
 
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -123,11 +148,15 @@ class _DashboardHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(12),
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[AppColors.heroTealEnd, AppColors.heroTealStart],
+            ),
           ),
           child: const Icon(
             Icons.account_balance_wallet_rounded,
@@ -140,6 +169,12 @@ class _DashboardHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              Text(
+                '${_greeting()} • ${AppDateUtils.formatMonthYear(selectedMonth)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -148,12 +183,6 @@ class _DashboardHeader extends StatelessWidget {
                   maxLines: 1,
                   style: theme.textTheme.headlineMedium,
                 ),
-              ),
-              Text(
-                AppDateUtils.formatMonthYear(selectedMonth),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall,
               ),
             ],
           ),
@@ -165,12 +194,123 @@ class _DashboardHeader extends StatelessWidget {
   }
 }
 
+class _QuickActionsRow extends StatelessWidget {
+  const _QuickActionsRow({
+    required this.onExpenseTap,
+    required this.onIncomeTap,
+    required this.onBudgetTap,
+    required this.onRenewalsTap,
+  });
+
+  final VoidCallback? onExpenseTap;
+  final VoidCallback? onIncomeTap;
+  final VoidCallback? onBudgetTap;
+  final VoidCallback? onRenewalsTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: _QuickActionItem(
+            icon: Icons.north_east_rounded,
+            label: 'Expense',
+            onTap: onExpenseTap,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _QuickActionItem(
+            icon: Icons.south_west_rounded,
+            label: 'Income',
+            onTap: onIncomeTap,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _QuickActionItem(
+            icon: Icons.savings_outlined,
+            label: 'Budget',
+            onTap: onBudgetTap,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _QuickActionItem(
+            icon: Icons.autorenew_rounded,
+            label: 'Plans',
+            onTap: onRenewalsTap,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickActionItem extends StatelessWidget {
+  const _QuickActionItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ownTheme = context.ownTheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: ownTheme.surfaceBorderColor),
+          boxShadow: ownTheme.softCardShadow,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 18, color: theme.colorScheme.primary),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CurrencySwitcherPill extends StatelessWidget {
   const _CurrencySwitcherPill();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ownTheme = context.ownTheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (prev, curr) => prev.primaryCurrency != curr.primaryCurrency,
@@ -178,8 +318,9 @@ class _CurrencySwitcherPill extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(14),
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: ownTheme.surfaceBorderColor),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -194,21 +335,21 @@ class _CurrencySwitcherPill extends StatelessWidget {
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                        horizontal: 9,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
                         color: selected
                             ? theme.colorScheme.primary
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
                         currency.code,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: selected
-                              ? Colors.white
+                              ? (isDark ? AppColors.forestAccent : Colors.white)
                               : theme.colorScheme.onSurfaceVariant,
                         ),
                       ),

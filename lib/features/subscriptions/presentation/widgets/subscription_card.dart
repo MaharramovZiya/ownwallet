@@ -77,7 +77,7 @@ class SubscriptionCard extends StatelessWidget {
                     height: 46,
                     decoration: BoxDecoration(
                       color: accentColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(14),
+                      shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: Text(
@@ -224,17 +224,15 @@ class SubscriptionCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    FilledButton.tonal(
+                    FilledButton(
                       onPressed: onPayNow,
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(88, 32),
+                        minimumSize: const Size(92, 34),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
+                          horizontal: 14,
                           vertical: 4,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       child: const Text('Pay Now'),
                     ),

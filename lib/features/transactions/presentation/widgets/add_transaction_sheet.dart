@@ -13,11 +13,13 @@ class AddTransactionSheet extends StatefulWidget {
   const AddTransactionSheet({
     required this.initialCurrency,
     required this.onSubmit,
+    this.initialIsExpense = true,
     super.key,
   });
 
   final AppCurrency initialCurrency;
   final ValueChanged<TransactionModel> onSubmit;
+  final bool initialIsExpense;
 
   @override
   State<AddTransactionSheet> createState() => _AddTransactionSheetState();
@@ -38,6 +40,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   void initState() {
     super.initState();
     _currency = widget.initialCurrency;
+    _isExpense = widget.initialIsExpense;
   }
 
   @override

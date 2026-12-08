@@ -89,16 +89,16 @@ class SubscriptionsPage extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     Container(
-                      width: 52,
-                      height: 52,
+                      width: 54,
+                      height: 54,
                       decoration: BoxDecoration(
-                        color: AppColors.pastelIndigo.background(brightness),
-                        borderRadius: BorderRadius.circular(16),
+                        color: AppColors.pastelTeal.background(brightness),
+                        shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.subscriptions_rounded,
                         size: 26,
-                        color: AppColors.pastelIndigo.foreground(brightness),
+                        color: AppColors.pastelTeal.foreground(brightness),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -113,7 +113,7 @@ class SubscriptionsPage extends StatelessWidget {
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 16),
-                    FilledButton.tonalIcon(
+                    OutlinedButton.icon(
                       onPressed: () => _openEditSheet(context, null),
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('Add Subscription'),

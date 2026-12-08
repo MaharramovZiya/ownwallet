@@ -76,14 +76,23 @@ class _OwnWalletShellState extends State<_OwnWalletShell> {
     'Settings',
   ];
 
-  static const List<Widget> _pages = <Widget>[
-    TransactionsPage(),
-    SubscriptionsPage(),
-    AnalyticsPage(),
-    SettingsPage(),
+  List<Widget> _buildPages(BuildContext context) => <Widget>[
+    TransactionsPage(
+      onQuickAddExpense: () =>
+          _openAddTransactionSheet(context, initialIsExpense: true),
+      onQuickAddIncome: () =>
+          _openAddTransactionSheet(context, initialIsExpense: false),
+      onOpenSubscriptions: () => setState(() => _selectedIndex = 1),
+    ),
+    const SubscriptionsPage(),
+    const AnalyticsPage(),
+    const SettingsPage(),
   ];
 
-  void _openAddTransactionSheet(BuildContext context) {
+  void _openAddTransactionSheet(
+    BuildContext context, {
+    bool initialIsExpense = true,
+  }) {
     final primaryCurrency = context.read<SettingsCubit>().state.primaryCurrency;
     final financeCubit = context.read<FinanceCubit>();
 
@@ -93,6 +102,7 @@ class _OwnWalletShellState extends State<_OwnWalletShell> {
       useSafeArea: true,
       builder: (_) => AddTransactionSheet(
         initialCurrency: primaryCurrency,
+        initialIsExpense: initialIsExpense,
         onSubmit: (tx) => financeCubit.addTransaction(tx),
       ),
     );
@@ -157,25 +167,22 @@ class _OwnWalletShellState extends State<_OwnWalletShell> {
           },
           child: KeyedSubtree(
             key: ValueKey<int>(_selectedIndex),
-            child: _pages[_selectedIndex],
+            child: _buildPages(context)[_selectedIndex],
           ),
         ),
       ),
-      floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton(
-              tooltip: 'Add transaction',
-              onPressed: () => _openAddTransactionSheet(context),
-              child: const Icon(Icons.add_rounded, size: 28),
-            )
-          : _selectedIndex == 1
-          ? FloatingActionButton(
-              tooltip: 'Add subscription',
-              onPressed: () => _openAddSubscriptionSheet(context),
-              child: const Icon(Icons.add_rounded, size: 28),
-            )
-          : null,
       bottomNavigationBar: OwnBottomNavBar(
         selectedIndex: _selectedIndex,
+        centerActionTooltip: _selectedIndex == 1
+            ? 'Add subscription'
+            : 'Add transaction',
+        onCenterActionTap: () {
+          if (_selectedIndex == 1) {
+            _openAddSubscriptionSheet(context);
+          } else {
+            _openAddTransactionSheet(context);
+          }
+        },
         onDestinationSelected: (index) {
           if (index == _selectedIndex) return;
           setState(() => _selectedIndex = index);

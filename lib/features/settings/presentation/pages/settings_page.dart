@@ -148,7 +148,7 @@ class SettingsPage extends StatelessWidget {
                                     '${currency.symbol} ${currency.code}',
                                     style: theme.textTheme.labelLarge?.copyWith(
                                       color: selected
-                                          ? Colors.white
+                                          ? theme.colorScheme.onPrimary
                                           : theme.colorScheme.onSurface,
                                     ),
                                   ),
@@ -240,7 +240,7 @@ class SettingsPage extends StatelessWidget {
                                 label,
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   color: selected
-                                      ? Colors.white
+                                      ? theme.colorScheme.onPrimary
                                       : theme.colorScheme.onSurface,
                                 ),
                               ),

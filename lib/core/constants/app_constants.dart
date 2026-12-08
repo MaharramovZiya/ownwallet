@@ -4,10 +4,10 @@ abstract final class AppConstants {
   static const String appTagline = 'Personal Finance & Subscription Tracker';
 
   // Design Tokens — Radii
-  static const double cardRadius = 20.0;
-  static const double buttonRadius = 16.0;
+  static const double cardRadius = 22.0;
+  static const double buttonRadius = 28.0;
   static const double inputRadius = 16.0;
-  static const double chipRadius = 12.0;
+  static const double chipRadius = 14.0;
   static const double sheetRadius = 28.0;
 
   // Design Tokens — Spacing

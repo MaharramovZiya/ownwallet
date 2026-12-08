@@ -190,6 +190,8 @@ void main() {
     final payNowFinder = find.text('Pay Now');
     expect(payNowFinder, findsWidgets);
 
+    await tester.ensureVisible(payNowFinder.first);
+    await tester.pumpAndSettle();
     await tester.tap(payNowFinder.first);
     await tester.pumpAndSettle();
 

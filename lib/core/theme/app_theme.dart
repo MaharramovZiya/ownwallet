@@ -45,7 +45,7 @@ abstract final class AppTheme {
     final colorScheme = ColorScheme(
       brightness: brightness,
       primary: primary,
-      onPrimary: Colors.white,
+      onPrimary: isDark ? AppColors.forestAccent : Colors.white,
       primaryContainer: primarySoft,
       onPrimaryContainer: primary,
       secondary: isDark ? AppColors.incomeDark : AppColors.incomeLight,
@@ -169,7 +169,7 @@ abstract final class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: isDark ? AppColors.forestAccent : Colors.white,
           elevation: 0,
           minimumSize: const Size(double.infinity, 54),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -186,7 +186,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: isDark ? AppColors.forestAccent : Colors.white,
           elevation: 0,
           minimumSize: const Size(double.infinity, 54),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -201,10 +201,10 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textPrimary,
+          foregroundColor: primary,
           minimumSize: const Size(double.infinity, 54),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          side: BorderSide(color: border, width: 1.2),
+          side: BorderSide(color: primary.withValues(alpha: 0.45), width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.buttonRadius),
           ),
@@ -215,10 +215,10 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: primary,
+        backgroundColor: AppColors.primaryLight,
         foregroundColor: Colors.white,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        elevation: 4,
+        shape: const CircleBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

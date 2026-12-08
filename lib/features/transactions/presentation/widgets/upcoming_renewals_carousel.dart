@@ -41,13 +41,13 @@ class UpcomingRenewalsCarousel extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.pastelIndigo.background(brightness),
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.pastelTeal.background(brightness),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 renewals.isEmpty ? 'Next 7 days' : '${renewals.length} due',
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: AppColors.pastelIndigo.foreground(brightness),
+                  color: AppColors.pastelTeal.foreground(brightness),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -143,11 +143,11 @@ class _RenewalCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(11),
+                    shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: Text(
@@ -205,14 +205,12 @@ class _RenewalCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               height: 36,
-              child: FilledButton.tonal(
+              child: FilledButton(
                 onPressed: onPayNow,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   minimumSize: const Size(double.infinity, 36),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 child: const Text('Pay Now'),
               ),
