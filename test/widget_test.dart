@@ -3,20 +3,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ownwallet/app.dart';
 import 'package:ownwallet/core/utils/currency_formatter.dart';
+import 'package:ownwallet/core/widgets/own_bottom_nav_bar.dart';
 
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('OwnWalletApp renders shell and switches tabs', (tester) async {
+  testWidgets('OwnWalletApp renders dashboard and switches all 4 tabs', (
+    tester,
+  ) async {
     await tester.pumpWidget(const OwnWalletApp());
     await tester.pumpAndSettle();
 
     expect(find.text('OwnWallet'), findsOneWidget);
-    expect(find.text('Total Balance'), findsOneWidget);
+    expect(find.text('Upcoming Renewals'), findsOneWidget);
+    expect(find.text('Recent Transactions'), findsOneWidget);
 
-    final navBar = find.byType(NavigationBar);
+    final navBar = find.byType(OwnBottomNavBar);
 
     await tester.tap(
       find.descendant(of: navBar, matching: find.text('Subscriptions')),
@@ -29,6 +33,45 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Spending Insights & Reports'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: navBar, matching: find.text('Settings')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Primary Currency'), findsOneWidget);
+  });
+
+  testWidgets('Currency switcher pill and FAB add-transaction sheet work', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OwnWalletApp());
+    await tester.pumpAndSettle();
+
+    // Switch currency pill from USD to AZN.
+    await tester.tap(find.text('AZN'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('₼'), findsWidgets);
+
+    // Open Add Transaction bottom sheet via FAB and add an expense.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Transaction'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Amount'),
+      '12.50',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title'),
+      'Morning Coffee',
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Expense'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Morning Coffee'), findsOneWidget);
+    expect(find.text('-₼12.50'), findsWidgets);
   });
 
   test('CurrencyFormatter formats standard, signed, and compact values', () {

@@ -42,6 +42,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
   }
 
   static const int upcomingRenewalWindowDays = 3;
+  static const int dashboardRenewalWindowDays = 7;
 
   final FinanceCubit _financeCubit;
   final SettingsCubit _settingsCubit;
@@ -162,7 +163,8 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
 
     final today = DateTime(now.year, now.month, now.day);
     double monthlyTotal = 0.0;
-    final upcoming = <SubscriptionModel>[];
+    final upcoming3Days = <SubscriptionModel>[];
+    final upcoming7Days = <SubscriptionModel>[];
 
     for (final sub in sorted) {
       if (!sub.isActive) continue;
@@ -179,13 +181,17 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       );
       final diffDays = billingDay.difference(today).inDays;
       if (diffDays >= 0 && diffDays <= upcomingRenewalWindowDays) {
-        upcoming.add(sub);
+        upcoming3Days.add(sub);
+      }
+      if (diffDays >= 0 && diffDays <= dashboardRenewalWindowDays) {
+        upcoming7Days.add(sub);
       }
     }
 
     return SubscriptionState(
       subscriptions: sorted,
-      upcomingRenewals: upcoming,
+      upcomingRenewals: upcoming3Days,
+      upcomingRenewalsNext7Days: upcoming7Days,
       totalMonthlyRecurringCost: monthlyTotal,
       primaryCurrency: settings.primaryCurrency,
     );
