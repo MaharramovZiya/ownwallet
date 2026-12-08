@@ -30,8 +30,14 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
            now: (nowProvider ?? DateTime.now)(),
          ),
        ) {
+    _lastSettings = settingsCubit.state;
     _settingsSub = _settingsCubit.stream.listen((settings) {
-      _recompute(settings: settings);
+      final prev = _lastSettings;
+      _lastSettings = settings;
+      if (prev.primaryCurrency != settings.primaryCurrency ||
+          prev.exchangeRates != settings.exchangeRates) {
+        _recompute(settings: settings);
+      }
     });
   }
 
@@ -41,6 +47,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
   final SettingsCubit _settingsCubit;
   final LocalStorageService? _storageService;
   final DateTime Function() _nowProvider;
+  late SettingsState _lastSettings;
   late final StreamSubscription<SettingsState> _settingsSub;
 
   void loadSubscriptions() {

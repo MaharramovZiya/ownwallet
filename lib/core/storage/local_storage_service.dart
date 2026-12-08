@@ -186,9 +186,9 @@ class LocalStorageService {
     final result = Map<AppCurrency, double>.from(defaultExchangeRates);
     if (raw is Map) {
       for (final entry in raw.entries) {
-        final currency = AppCurrency.fromCode(entry.key?.toString());
+        final currency = AppCurrency.tryFromCode(entry.key?.toString());
         final value = entry.value;
-        if (value is num && value > 0) {
+        if (currency != null && value is num && value.isFinite && value > 0) {
           result[currency] = value.toDouble();
         }
       }

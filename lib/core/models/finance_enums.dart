@@ -21,13 +21,16 @@ enum AppCurrency {
   final String symbol;
   final String displayName;
 
-  static AppCurrency fromCode(String? code) {
+  static AppCurrency? tryFromCode(String? code) {
     final normalized = code?.trim().toUpperCase();
-    return AppCurrency.values.firstWhere(
-      (c) => c.code == normalized,
-      orElse: () => AppCurrency.usd,
-    );
+    for (final currency in AppCurrency.values) {
+      if (currency.code == normalized) return currency;
+    }
+    return null;
   }
+
+  static AppCurrency fromCode(String? code) =>
+      tryFromCode(code) ?? AppCurrency.usd;
 }
 
 class AppCurrencyAdapter extends TypeAdapter<AppCurrency> {

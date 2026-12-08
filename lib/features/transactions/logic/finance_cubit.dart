@@ -25,13 +25,21 @@ class FinanceCubit extends Cubit<FinanceState> {
            settings: settingsCubit.state,
          ),
        ) {
+    _lastSettings = settingsCubit.state;
     _settingsSub = _settingsCubit.stream.listen((settings) {
-      _recompute(settings: settings);
+      final prev = _lastSettings;
+      _lastSettings = settings;
+      if (prev.primaryCurrency != settings.primaryCurrency ||
+          prev.monthlyBudgetLimit != settings.monthlyBudgetLimit ||
+          prev.exchangeRates != settings.exchangeRates) {
+        _recompute(settings: settings);
+      }
     });
   }
 
   final SettingsCubit _settingsCubit;
   final LocalStorageService? _storageService;
+  late SettingsState _lastSettings;
   late final StreamSubscription<SettingsState> _settingsSub;
 
   static DateTime _normalizeMonth(DateTime date) =>

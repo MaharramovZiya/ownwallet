@@ -41,6 +41,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> setMonthlyBudgetLimit(double limit) async {
+    if (!limit.isFinite) return;
     final sanitized = limit < 0 ? 0.0 : limit;
     if (state.monthlyBudgetLimit == sanitized) return;
     emit(state.copyWith(monthlyBudgetLimit: sanitized));
@@ -70,7 +71,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     AppCurrency currency,
     double ratePerUsd,
   ) async {
-    if (ratePerUsd <= 0) return;
+    if (!ratePerUsd.isFinite || ratePerUsd <= 0) return;
     final updated = Map<AppCurrency, double>.from(state.exchangeRates)
       ..[currency] = ratePerUsd;
     emit(state.copyWith(exchangeRates: updated));

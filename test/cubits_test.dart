@@ -83,6 +83,26 @@ void main() {
           settingsCubit.state.exchangeRates[AppCurrency.azn],
           LocalStorageService.defaultExchangeRates[AppCurrency.azn],
         );
+
+        // Ignore non-finite inputs and unknown stored currency codes.
+        await settingsCubit.setMonthlyBudgetLimit(double.nan);
+        await settingsCubit.updateExchangeRate(
+          AppCurrency.eur,
+          double.infinity,
+        );
+        expect(settingsCubit.state.monthlyBudgetLimit, 1500.0);
+        expect(
+          settingsCubit.state.exchangeRates[AppCurrency.eur],
+          LocalStorageService.defaultExchangeRates[AppCurrency.eur],
+        );
+
+        await storage.settingsBox.put('exchange_rates', <String, dynamic>{
+          'UNKNOWN': 99.0,
+          'AZN': 1.72,
+        });
+        final rates = storage.getExchangeRates();
+        expect(rates[AppCurrency.usd], 1.0);
+        expect(rates[AppCurrency.azn], 1.72);
       },
     );
   });
