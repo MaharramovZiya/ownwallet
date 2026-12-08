@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ownwallet/core/constants/app_constants.dart';
+import 'package:ownwallet/core/settings/settings_cubit.dart';
+import 'package:ownwallet/core/settings/settings_state.dart';
 import 'package:ownwallet/core/storage/local_storage_service.dart';
 import 'package:ownwallet/core/theme/app_theme.dart';
-import 'package:ownwallet/core/theme/theme_cubit.dart';
 import 'package:ownwallet/features/analytics/presentation/pages/analytics_page.dart';
+import 'package:ownwallet/features/subscriptions/logic/subscription_cubit.dart';
 import 'package:ownwallet/features/subscriptions/presentation/pages/subscriptions_page.dart';
+import 'package:ownwallet/features/transactions/logic/finance_cubit.dart';
 import 'package:ownwallet/features/transactions/presentation/pages/transactions_page.dart';
 
 /// Root widget of the OwnWallet application.
@@ -16,16 +19,34 @@ class OwnWalletApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ThemeCubit>(
-      create: (_) => ThemeCubit(settingsBox: storageService?.settingsBox),
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<SettingsCubit>(
+          create: (_) => SettingsCubit(storageService: storageService),
+        ),
+        BlocProvider<FinanceCubit>(
+          create: (context) => FinanceCubit(
+            settingsCubit: context.read<SettingsCubit>(),
+            storageService: storageService,
+          ),
+        ),
+        BlocProvider<SubscriptionCubit>(
+          create: (context) => SubscriptionCubit(
+            financeCubit: context.read<FinanceCubit>(),
+            settingsCubit: context.read<SettingsCubit>(),
+            storageService: storageService,
+          ),
+        ),
+      ],
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        buildWhen: (prev, curr) => prev.themeMode != curr.themeMode,
+        builder: (context, settings) {
           return MaterialApp(
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
-            themeMode: themeMode,
+            themeMode: settings.themeMode,
             home: const _OwnWalletShell(),
           );
         },
@@ -68,7 +89,7 @@ class _OwnWalletShellState extends State<_OwnWalletShell> {
           IconButton(
             tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
             onPressed: () =>
-                context.read<ThemeCubit>().toggleBrightness(brightness),
+                context.read<SettingsCubit>().toggleBrightness(brightness),
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
             ),

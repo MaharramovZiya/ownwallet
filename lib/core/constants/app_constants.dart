@@ -26,6 +26,7 @@ abstract final class AppConstants {
   static const String themeModeKey = 'theme_mode';
   static const String currencyCodeKey = 'primary_currency';
   static const String monthlyBudgetLimitKey = 'monthly_budget_limit';
+  static const String exchangeRatesKey = 'exchange_rates';
 
   // Default Currency
   static const String defaultCurrencyCode = 'USD';

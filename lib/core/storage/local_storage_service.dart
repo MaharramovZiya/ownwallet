@@ -173,6 +173,37 @@ class LocalStorageService {
     await _settingsBox.put(AppConstants.currencyCodeKey, currency.code);
   }
 
+  /// Default fallback exchange rates relative to 1 USD.
+  static const Map<AppCurrency, double> defaultExchangeRates =
+      <AppCurrency, double>{
+        AppCurrency.usd: 1.0,
+        AppCurrency.azn: 1.70,
+        AppCurrency.eur: 0.92,
+      };
+
+  Map<AppCurrency, double> getExchangeRates() {
+    final raw = _settingsBox.get(AppConstants.exchangeRatesKey);
+    final result = Map<AppCurrency, double>.from(defaultExchangeRates);
+    if (raw is Map) {
+      for (final entry in raw.entries) {
+        final currency = AppCurrency.fromCode(entry.key?.toString());
+        final value = entry.value;
+        if (value is num && value > 0) {
+          result[currency] = value.toDouble();
+        }
+      }
+    }
+    return Map<AppCurrency, double>.unmodifiable(result);
+  }
+
+  Future<void> saveExchangeRates(Map<AppCurrency, double> rates) async {
+    final serialized = <String, double>{
+      for (final entry in rates.entries)
+        if (entry.value > 0) entry.key.code: entry.value,
+    };
+    await _settingsBox.put(AppConstants.exchangeRatesKey, serialized);
+  }
+
   Stream<BoxEvent> watchSettings() => _settingsBox.watch();
 
   /// Closes all Hive boxes managed by this service.
