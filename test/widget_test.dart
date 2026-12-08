@@ -161,6 +161,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Dark mode and 1-tap Pay Now sync work end-to-end', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OwnWalletApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(OwnBottomNavBar);
+
+    // Go to Settings, switch to Dark theme, and load sample data.
+    await tester.tap(
+      find.descendant(of: navBar, matching: find.text('Settings')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Load Sample Data'));
+    await tester.pumpAndSettle();
+
+    // Return to Home and tap 'Pay Now' on the first upcoming renewal.
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Home')));
+    await tester.pumpAndSettle();
+
+    final payNowFinder = find.text('Pay Now');
+    expect(payNowFinder, findsWidgets);
+
+    await tester.tap(payNowFinder.first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('added expense to Wallet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('CurrencyFormatter formats standard, signed, and compact values', () {
     expect(CurrencyFormatter.format(1250.5), '\$1,250.50');
     expect(

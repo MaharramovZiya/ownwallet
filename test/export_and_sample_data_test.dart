@@ -77,6 +77,29 @@ void main() {
       final header = ascii.decode(bytes.sublist(0, 5));
       expect(header, '%PDF-');
     });
+
+    test('handles empty transactions and subscriptions gracefully', () async {
+      final csvContent = ExportHelper.buildCsvContent(
+        transactions: const <TransactionModel>[],
+        activeSubscriptions: const <SubscriptionModel>[],
+        month: DateTime(2026, 6),
+        primaryCurrency: AppCurrency.azn,
+      );
+      expect(csvContent, contains('OwnWallet Financial Report'));
+      expect(csvContent, contains('AZN'));
+
+      final pdfBytes = await ExportHelper.buildPdfBytes(
+        transactions: const <TransactionModel>[],
+        activeSubscriptions: const <SubscriptionModel>[],
+        month: DateTime(2026, 6),
+        primaryCurrency: AppCurrency.azn,
+        totalIncome: 0,
+        totalExpenses: 0,
+        monthlyRecurringCost: 0,
+      );
+      expect(pdfBytes, isNotEmpty);
+      expect(ascii.decode(pdfBytes.sublist(0, 5)), '%PDF-');
+    });
   });
 
   group('SampleDataService', () {

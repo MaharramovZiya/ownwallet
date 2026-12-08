@@ -158,8 +158,11 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                         final parsed = double.tryParse(
                           (value ?? '').replaceAll(',', '.'),
                         );
-                        if (parsed == null || parsed <= 0) {
+                        if (parsed == null || !parsed.isFinite || parsed <= 0) {
                           return 'Enter a valid amount';
+                        }
+                        if (parsed > 999999999) {
+                          return 'Amount is too large';
                         }
                         return null;
                       },
